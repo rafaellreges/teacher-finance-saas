@@ -1,0 +1,126 @@
+import type { NextConfig } from "next";
+const nextConfig: NextConfig = { poweredByHeader: false };
+export default nextConfig;
+
+{
+  "name": "teacher-finance-saas",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.49.1",
+    "lucide-react": "^0.468.0",
+    "next": "^15.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^2.15.0",
+    "stripe": "^17.5.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.7",
+    "@types/react-dom": "^19.0.3",
+    "typescript": "^5.7.3"
+  }
+}
+# Teacher Finance — SaaS Starter
+
+Aplicação SaaS multiusuário para gestão financeira de professores autônomos. Interface premium branca, roxa e dourada; Next.js App Router; Supabase Auth/Postgres com Row Level Security; Stripe Checkout e webhook; exportação XLSX.
+
+## O que está incluído
+
+- Login, cadastro e logout via Supabase Auth.
+- Dados isolados por usuário usando RLS no PostgreSQL.
+- Cadastro, listagem e exclusão de alunos.
+- Cadastro, listagem, marcação de pagamento e exclusão de cobranças.
+- Dashboard com indicadores, gráfico de seis meses e relatórios.
+- Exportação Excel com abas de alunos e pagamentos.
+- Preferências de idioma e moeda salvas no perfil.
+- Tema claro/escuro.
+- Estrutura de planos Pro e Premium via Stripe Checkout.
+- Endpoint de webhook para atualizar o status da assinatura.
+
+## Requisitos
+
+- Node.js 20.9+.
+- Projeto Supabase.
+- Conta Stripe para habilitar assinaturas.
+- Domínio e serviço de hospedagem para produção (por exemplo, Vercel).
+
+## Instalação local
+
+1. Instale Node.js 20.9 ou superior.
+2. Descompacte o projeto e abra a pasta no terminal.
+3. Execute `npm install`.
+4. Copie `.env.example` para `.env.local`.
+5. Preencha as variáveis do Supabase.
+6. No Supabase, abra SQL Editor e execute `supabase/schema.sql`.
+7. Em Authentication > URL Configuration, adicione `http://localhost:3000` como Site URL e redirect URL.
+8. Execute `npm run dev` e acesse `http://localhost:3000`.
+
+## Configuração do Supabase
+
+Em Project Settings > API, copie:
+- Project URL -> `NEXT_PUBLIC_SUPABASE_URL`
+- anon/public key -> `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- service_role key -> `SUPABASE_SERVICE_ROLE_KEY` (somente servidor; nunca exponha no browser)
+
+Ative confirmação de e-mail em Authentication conforme sua política de acesso. Configure SMTP próprio antes de comercializar para que mensagens de confirmação e recuperação cheguem com confiabilidade.
+
+## Configuração Stripe
+
+1. Crie produtos recorrentes Pro e Premium no Stripe.
+2. Copie os respectivos Price IDs para `STRIPE_PRICE_PRO` e `STRIPE_PRICE_PREMIUM`.
+3. Configure `STRIPE_SECRET_KEY` (comece com chave de teste `sk_test_...`).
+4. Cadastre um webhook apontando para `https://SEU_DOMINIO/api/stripe-webhook`.
+5. Assine pelo menos estes eventos: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`.
+6. Copie o signing secret para `STRIPE_WEBHOOK_SECRET`.
+7. Configure `NEXT_PUBLIC_APP_URL`.
+
+O frontend já envia o access token do usuário no header Authorization para o endpoint de checkout.
+
+## Publicação
+
+- Faça deploy do repositório em Vercel ou hospedagem compatível com Next.js.
+- Cadastre todas as variáveis de ambiente no projeto de hospedagem.
+- Configure o domínio e HTTPS.
+- Atualize URLs de autenticação no Supabase e URLs de sucesso/cancelamento no Stripe.
+- Teste signup, login, isolamento entre duas contas, criação/edição/exclusão de dados, exportação e ciclo completo de assinatura usando Stripe test mode.
+- Só então mude o Stripe para live mode.
+
+## Checklist antes de cobrar clientes
+
+- [ ] Política de Privacidade, Termos de Uso e política de cancelamento/reembolso.
+- [ ] Revisão de segurança independente das policies RLS e endpoints.
+- [ ] Fluxo de recuperação de senha e suporte.
+- [ ] SMTP transacional configurado.
+- [ ] Testes de webhook, idempotência e falhas de pagamento.
+- [ ] Portal do cliente Stripe para atualizar cartão/cancelar assinatura.
+- [ ] Limites de uso por plano aplicados no backend (não apenas na interface).
+- [ ] Backup, monitoramento, logs e plano de resposta a incidentes.
+- [ ] Testes mobile, acessibilidade e navegadores.
+- [ ] Revisão fiscal/legal conforme países atendidos.
+
+## Observações de escopo
+
+Este repositório é um starter comercial funcional, não um serviço já hospedado. O Stripe Checkout está preparado, mas exige Price IDs e variáveis válidas. A tela ainda não implementa portal de billing, limites de plano, e-mail transacional customizado, recuperação de senha na interface ou fluxo de cancelamento dentro do produto. Esses itens devem ser concluídos e testados antes de aceitar clientes pagantes.
+
+{
+  "compilerOptions": {
+    "target": "ES2017", "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true, "skipLibCheck": true, "strict": true,
+    "noEmit": true, "esModuleInterop": true, "module": "esnext",
+    "moduleResolution": "bundler", "resolveJsonModule": true,
+    "isolatedModules": true, "jsx": "preserve", "incremental": true,
+    "plugins": [{ "name": "next" }], "paths": { "@/*": ["./*"] }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
